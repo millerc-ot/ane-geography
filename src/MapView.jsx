@@ -257,9 +257,10 @@ export default function MapView({
 
   const labels = [];
   const leaders = [];
+  const rootPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   function rememberLabel(label) {
-    const near = view.vw < 900 ? 84 : 58;
-    const stacked = view.vw < 900 ? 34 : 26;
+    const near = Math.max(52, rootPx * 3.4);
+    const stacked = Math.max(22, rootPx * 1.7);
     const crowded = labels.some(
       (other) => Math.abs(other.pos.x - label.pos.x) < near && Math.abs(other.pos.y - label.pos.y) < stacked,
     );
@@ -284,7 +285,7 @@ export default function MapView({
       const shown = rememberLabel({ key: `l-${item.id}`, item, pos, emphasis: shape.role === "emphasis" });
       if (shown && item.anchor) {
         const from = toScreen(item.anchor[0], item.anchor[1]);
-        if (Math.hypot(from.x - pos.x, from.y - pos.y) > 36) {
+        if (Math.hypot(from.x - pos.x, from.y - pos.y) > Math.max(28, rootPx * 1.8)) {
           leaders.push({ key: `lead-${item.id}`, x1: from.x, y1: from.y, x2: pos.x, y2: pos.y });
         }
       }
@@ -302,7 +303,7 @@ export default function MapView({
       });
       if (shown && item.anchor) {
         const from = toScreen(item.anchor[0], item.anchor[1]);
-        if (Math.hypot(from.x - pos.x, from.y - pos.y) > 28) {
+        if (Math.hypot(from.x - pos.x, from.y - pos.y) > Math.max(28, rootPx * 1.8)) {
           leaders.push({ key: `plead-${item.id}`, x1: from.x, y1: from.y, x2: pos.x, y2: pos.y });
         }
       }
