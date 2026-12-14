@@ -1,0 +1,450 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { projectNorm, unprojectNorm } from "./geo.js";
+
+const VB_W = 1600;
+const VB_H = 900;
+
+function computeFit(vw, vh) {
+  const aspect = 16 / 9;
+  if (vw / vh > aspect) {
+    const fitH = vh;
+    const fitW = fitH * aspect;
+    return { fitW, fitH, tx: (vw - fitW) / 2, ty: 0 };
+  }
+  const fitW = vw;
+  const fitH = fitW / aspect;
+  return { fitW, fitH, tx: 0, ty: (vh - fitH) / 2 };
+}
+
+function clampView(v) {
+  const mw = v.fitW * v.z;
+  const mh = v.fitH * v.z;
+  const margin = 48;
+  let tx = v.tx;
+  let ty = v.ty;
+  if (mw <= v.vw) tx = (v.vw - mw) / 2;
+  else tx = Math.min(margin, Math.max(v.vw - mw - margin, tx));
+  if (mh <= v.vh) ty = (v.vh - mh) / 2;
+  else ty = Math.min(margin, Math.max(v.vh - mh - margin, ty));
+  return { ...v, tx, ty };
+}
+
+function ringPath(ring, close) {
+  const d = ring
+    .map((pair, i) => {
+      const [nx, ny] = projectNorm(pair[0], pair[1]);
+      return `${i === 0 ? "M" : "L"}${nx * VB_W} ${ny * VB_H}`;
+    })
+    .join(" ");
+  return close ? `${d} Z` : d;
+}
+
+/**
+ * Pan/zoom satellite map. Pins stay at least 44px because they live in
+ * viewport space, not inside the scaled map.
+ */
+export default function MapView({
+  shapes,
+  pins,
+  now,
+  hiRes,
+  labeledOverlay,
+  tapEnabled,
+  onTap,
+  onPin,
+}) {
+  const vpRef = useRef(null);
+  const viewRef = useRef(null);
+  const [view, setView] = useState(null);
+  const [focused, setFocused] = useState(false);
+  const [cross, setCross] = useState(null);
+  const pointers = useRef(new Map());
+  const gesture = useRef(null);
+
+  const commit = (next) => {
+    const clamped = clampView(next);
+    viewRef.current = clamped;
+    setView(clamped);
+  };
+
+  useLayoutEffect(() => {
+    const el = vpRef.current;
+    const apply = () => {
+      const rect = el.getBoundingClientRect();
+      const prev = viewRef.current;
+      const fit = computeFit(rect.width, rect.height);
+      if (!prev || Math.abs(prev.vw - rect.width) + Math.abs(prev.vh - rect.height) < 1) {
+        if (!prev) commit({ ...fit, z: 1, vw: rect.width, vh: rect.height });
+        return;
+      }
+      if (prev.z === 1) {
+        commit({ ...fit, z: 1, vw: rect.width, vh: rect.height });
+        return;
+      }
+      const cx = (prev.vw / 2 - prev.tx) / (prev.fitW * prev.z);
+      const cy = (prev.vh / 2 - prev.ty) / (prev.fitH * prev.z);
+      commit({
+        ...fit,
+        vw: rect.width,
+        vh: rect.height,
+        z: prev.z,
+        tx: rect.width / 2 - cx * fit.fitW * prev.z,
+        ty: rect.height / 2 - cy * fit.fitH * prev.z,
+      });
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const toScreen = (lon, lat) => {
+    const v = viewRef.current;
+    const [nx, ny] = projectNorm(lon, lat);
+    return { x: v.tx + nx * v.fitW * v.z, y: v.ty + ny * v.fitH * v.z };
+  };
+
+  const zoomAt = (sx, sy, newZ) => {
+    const v = viewRef.current;
+    if (!v) return;
+    const z = Math.max(1, Math.min(8, newZ));
+    const nx = (sx - v.tx) / (v.fitW * v.z);
+    const ny = (sy - v.ty) / (v.fitH * v.z);
+    commit({ ...v, z, tx: sx - nx * v.fitW * z, ty: sy - ny * v.fitH * z });
+  };
+
+  const fit = () => {
+    const v = viewRef.current;
+    if (!v) return;
+    const next = computeFit(v.vw, v.vh);
+    commit({ ...next, z: 1, vw: v.vw, vh: v.vh });
+  };
+
+  useEffect(() => {
+    const el = vpRef.current;
+    const onWheel = (event) => {
+      event.preventDefault();
+      const rect = el.getBoundingClientRect();
+      const dy = event.deltaMode === 1 ? event.deltaY * 16 : event.deltaY;
+      const v = viewRef.current;
+      if (!v) return;
+      zoomAt(event.clientX - rect.left, event.clientY - rect.top, v.z * Math.exp(-dy * 0.0014));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, []);
+
+  const localPoint = (event) => {
+    const rect = vpRef.current.getBoundingClientRect();
+    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  };
+
+  const onPointerDown = (event) => {
+    if (event.target.closest("button")) return;
+    vpRef.current.setPointerCapture(event.pointerId);
+    pointers.current.set(event.pointerId, localPoint(event));
+    const pts = [...pointers.current.values()];
+    const v = viewRef.current;
+    if (pts.length === 2) {
+      gesture.current = {
+        pinch: true,
+        dist: Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1,
+        z: v.z,
+        tx: v.tx,
+        ty: v.ty,
+        mid: { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 },
+      };
+    } else {
+      const p = pts[0];
+      gesture.current = { pinch: false, x: p.x, y: p.y, tx: v.tx, ty: v.ty, moved: false };
+    }
+  };
+
+  const onPointerMove = (event) => {
+    if (!pointers.current.has(event.pointerId)) return;
+    pointers.current.set(event.pointerId, localPoint(event));
+    const g = gesture.current;
+    const v = viewRef.current;
+    if (!g || !v) return;
+    const pts = [...pointers.current.values()];
+    if (g.pinch && pts.length >= 2) {
+      const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1;
+      const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+      const z = Math.max(1, Math.min(8, g.z * (dist / g.dist)));
+      const nx = (g.mid.x - g.tx) / (v.fitW * g.z);
+      const ny = (g.mid.y - g.ty) / (v.fitH * g.z);
+      commit({ ...v, z, tx: mid.x - nx * v.fitW * z, ty: mid.y - ny * v.fitH * z });
+      return;
+    }
+    if (!g.pinch) {
+      const p = pointers.current.get(event.pointerId);
+      const dx = p.x - g.x;
+      const dy = p.y - g.y;
+      if (dx * dx + dy * dy > 36) g.moved = true;
+      commit({ ...v, tx: g.tx + dx, ty: g.ty + dy });
+    }
+  };
+
+  const finishTap = (sx, sy) => {
+    if (!tapEnabled || !onTap || !viewRef.current) return;
+    const v = viewRef.current;
+    const nx = (sx - v.tx) / (v.fitW * v.z);
+    const ny = (sy - v.ty) / (v.fitH * v.z);
+    if (nx < -0.02 || ny < -0.02 || nx > 1.02 || ny > 1.02) return;
+    const [lon, lat] = unprojectNorm(nx, ny);
+    onTap({ lon, lat, sx, sy, toScreen });
+  };
+
+  const onPointerUp = (event) => {
+    const g = gesture.current;
+    pointers.current.delete(event.pointerId);
+    if (pointers.current.size === 0) {
+      if (g && !g.pinch && !g.moved) finishTap(g.x, g.y);
+      gesture.current = null;
+    } else if (pointers.current.size === 1) {
+      const p = [...pointers.current.values()][0];
+      const v = viewRef.current;
+      gesture.current = { pinch: false, x: p.x, y: p.y, tx: v.tx, ty: v.ty, moved: true };
+    }
+  };
+
+  const onKeyDown = (event) => {
+    const v = viewRef.current;
+    if (!v) return;
+    const step = event.shiftKey ? 14 : 40;
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (tapEnabled && focused) setCross((c) => ({ x: (c?.x ?? v.vw / 2) - step, y: c?.y ?? v.vh / 2 }));
+      else commit({ ...v, tx: v.tx + step });
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (tapEnabled && focused) setCross((c) => ({ x: (c?.x ?? v.vw / 2) + step, y: c?.y ?? v.vh / 2 }));
+      else commit({ ...v, tx: v.tx - step });
+    } else if (event.key === "ArrowUp") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (tapEnabled && focused) setCross((c) => ({ x: c?.x ?? v.vw / 2, y: (c?.y ?? v.vh / 2) - step }));
+      else commit({ ...v, ty: v.ty + step });
+    } else if (event.key === "ArrowDown") {
+      event.preventDefault();
+      event.stopPropagation();
+      if (tapEnabled && focused) setCross((c) => ({ x: c?.x ?? v.vw / 2, y: (c?.y ?? v.vh / 2) + step }));
+      else commit({ ...v, ty: v.ty - step });
+    } else if (event.key === "+" || event.key === "=") {
+      event.preventDefault();
+      zoomAt(v.vw / 2, v.vh / 2, v.z * 1.25);
+    } else if (event.key === "-" || event.key === "_") {
+      event.preventDefault();
+      zoomAt(v.vw / 2, v.vh / 2, v.z / 1.25);
+    } else if (event.key === "0") {
+      event.preventDefault();
+      fit();
+    } else if (event.key === "Enter" && tapEnabled) {
+      event.preventDefault();
+      event.stopPropagation();
+      const c = cross || { x: v.vw / 2, y: v.vh / 2 };
+      finishTap(c.x, c.y);
+    }
+  };
+
+  const res = hiRes ? "4k" : "1080";
+  const base = import.meta.env.BASE_URL;
+  const baseSrc = `${base}basemap/base-${res}.jpg`;
+  const nationsSrc = `${base}basemap/nations${labeledOverlay ? "-labeled" : ""}-${res}.png`;
+  const px = (n) => (view ? (n * VB_W) / (view.fitW * view.z) : n);
+
+  const labels = [];
+  const leaders = [];
+  function rememberLabel(label) {
+    const near = view.vw < 900 ? 84 : 58;
+    const stacked = view.vw < 900 ? 34 : 26;
+    const crowded = labels.some(
+      (other) => Math.abs(other.pos.x - label.pos.x) < near && Math.abs(other.pos.y - label.pos.y) < stacked,
+    );
+    if (crowded && !label.emphasis) return;
+    if (crowded && label.emphasis) {
+      const index = labels.findIndex(
+        (other) => Math.abs(other.pos.x - label.pos.x) < near && Math.abs(other.pos.y - label.pos.y) < stacked,
+      );
+      if (index >= 0 && !labels[index].emphasis) labels.splice(index, 1);
+      else if (index >= 0) return false;
+    } else if (crowded) return false;
+    labels.push(label);
+    return true;
+  }
+  if (view) {
+    for (const shape of shapes) {
+      if (!shape.labeled) continue;
+      const item = shape.item;
+      const at = item.labelAt || item.anchor;
+      if (!at) continue;
+      const pos = toScreen(at[0], at[1]);
+      const shown = rememberLabel({ key: `l-${item.id}`, item, pos, emphasis: shape.role === "emphasis" });
+      if (shown && item.anchor) {
+        const from = toScreen(item.anchor[0], item.anchor[1]);
+        if (Math.hypot(from.x - pos.x, from.y - pos.y) > 36) {
+          leaders.push({ key: `lead-${item.id}`, x1: from.x, y1: from.y, x2: pos.x, y2: pos.y });
+        }
+      }
+    }
+    for (const pin of pins) {
+      if (!pin.label) continue;
+      const item = pin.item;
+      const at = item.labelAt || item.anchor;
+      const pos = toScreen(at[0], at[1]);
+      const shown = rememberLabel({
+        key: `p-${item.id}`,
+        item,
+        pos,
+        emphasis: pin.state === "target" || pin.state === "revealed" || pin.state === "selected",
+      });
+      if (shown && item.anchor) {
+        const from = toScreen(item.anchor[0], item.anchor[1]);
+        if (Math.hypot(from.x - pos.x, from.y - pos.y) > 28) {
+          leaders.push({ key: `plead-${item.id}`, x1: from.x, y1: from.y, x2: pos.x, y2: pos.y });
+        }
+      }
+    }
+  }
+
+  return (
+    <div
+      className="map-vp"
+      ref={vpRef}
+      tabIndex={0}
+      role="application"
+      aria-label={
+        tapEnabled
+          ? "Map of the Ancient Near East. Arrow keys move a crosshair. Enter drops your answer. Plus and minus zoom."
+          : "Map of the Ancient Near East. Plus and minus zoom. Arrow keys pan when the map has focus."
+      }
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      onKeyDown={onKeyDown}
+      onFocus={() => {
+        setFocused(true);
+        const v = viewRef.current;
+        if (v) setCross({ x: v.vw / 2, y: v.vh / 2 });
+      }}
+      onBlur={() => setFocused(false)}
+    >
+      {view && (
+        <div
+          className="map-world"
+          style={{
+            width: view.fitW,
+            height: view.fitH,
+            transform: `translate(${view.tx}px, ${view.ty}px) scale(${view.z})`,
+          }}
+        >
+          <img className="map-base" src={baseSrc} alt="Satellite-style map of the Fertile Crescent, with no place names." draggable="false" />
+          <img
+            className="map-nations"
+            src={nationsSrc}
+            alt=""
+            aria-hidden="true"
+            draggable="false"
+            style={{ opacity: now ? 1 : 0 }}
+          />
+          <svg className="map-svg" viewBox={`0 0 ${VB_W} ${VB_H}`} preserveAspectRatio="none">
+            {shapes.map((shape) => {
+              const item = shape.item;
+              const opacity = shape.role === "ghost" ? 0.28 : shape.role === "dim" ? 0.42 : 1;
+              return (
+                <g key={item.id} opacity={opacity}>
+                  {item.polygons?.map((ring, index) => (
+                    <path
+                      key={index}
+                      d={ringPath(ring, true)}
+                      fill={item.fill || "rgba(255,255,255,0.2)"}
+                      stroke={item.stroke || "rgba(255,255,255,0.8)"}
+                      strokeWidth={px(shape.role === "emphasis" ? 2.4 : 1.3)}
+                      strokeLinejoin="round"
+                    />
+                  ))}
+                  {item.lines?.map((line, index) => {
+                    const width = item.prominent ? (shape.role === "emphasis" ? 7 : 5.5) : shape.role === "emphasis" ? 4.5 : 3.2;
+                    const d = ringPath(line, false);
+                    return (
+                      <g key={`ln${index}`}>
+                        <path d={d} fill="none" stroke={item.halo || "rgba(0,0,0,0.7)"} strokeWidth={px(width + 4)} strokeLinecap="round" strokeLinejoin="round" />
+                        <path d={d} fill="none" stroke={item.stroke || "#8fd0e8"} strokeWidth={px(width)} strokeLinecap="round" strokeLinejoin="round" />
+                      </g>
+                    );
+                  })}
+                </g>
+              );
+            })}
+          </svg>
+        </div>
+      )}
+
+      {view && (
+        <svg className="leaders" aria-hidden="true">
+          {leaders.map((line) => (
+            <line key={line.key} x1={line.x1} y1={line.y1} x2={line.x2} y2={line.y2} />
+          ))}
+        </svg>
+      )}
+
+      {view &&
+        labels.map((label) => (
+          <div
+            key={label.key}
+            className={label.emphasis ? "map-label is-emphasis" : "map-label"}
+            style={{ left: label.pos.x, top: label.pos.y }}
+          >
+            <span className="map-name">{label.item.short || label.item.name}</span>
+            {label.item.biblical && <span className="map-bib">{label.item.biblical}</span>}
+            {label.item.date && <span className="map-date">{label.item.date}</span>}
+          </div>
+        ))}
+
+      {view &&
+        pins.map((pin) => {
+          const pos = toScreen(pin.item.anchor[0], pin.item.anchor[1]);
+          const revealed = pin.state === "revealed";
+          const name = pin.item.short || pin.item.name;
+          return (
+            <button
+              key={pin.item.id}
+              type="button"
+              className={`pin pin-${pin.state || "idle"}`}
+              data-place={pin.item.id}
+              style={{ left: pos.x, top: pos.y }}
+              aria-pressed={revealed}
+              aria-label={
+                pin.number
+                  ? revealed
+                    ? `${pin.number}, ${name}${pin.item.biblical ? `, ${pin.item.biblical}` : ""}`
+                    : `Place ${pin.number}, not yet revealed`
+                  : name
+              }
+              onClick={() => onPin?.(pin.item.id)}
+            >
+              <span className="pin-dot" />
+              {pin.number != null && <span className="pin-num">{revealed ? "✓" : pin.number}</span>}
+            </button>
+          );
+        })}
+
+      {tapEnabled && focused && cross && <div className="crosshair" style={{ left: cross.x, top: cross.y }} />}
+
+      <div className="zoom-controls">
+        <button type="button" aria-label="Zoom in" onClick={() => view && zoomAt(view.vw / 2, view.vh / 2, view.z * 1.3)}>
+          +
+        </button>
+        <button type="button" aria-label="Zoom out" onClick={() => view && zoomAt(view.vw / 2, view.vh / 2, view.z / 1.3)}>
+          −
+        </button>
+        <button type="button" aria-label="Fit the whole map" onClick={fit}>
+          Fit
+        </button>
+      </div>
+    </div>
+  );
+}
