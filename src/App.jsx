@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import MapView from "./MapView.jsx";
 import { course, credits, items, lesson, units } from "./data/content.js";
 import { choicesFor, isCorrectTap, shuffle } from "./geo.js";
@@ -39,6 +39,97 @@ function unitTitle(unitId) {
   if (unitId === "all") return "All of Part 1";
   if (unitId === "end") return "Finished";
   return units.find((unit) => unit.id === unitId)?.title ?? unitId;
+}
+
+function fullscreenElement() {
+  return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+
+function fullscreenSupported() {
+  if (typeof document === "undefined") return false;
+  const root = document.documentElement;
+  const canRequest = typeof root.requestFullscreen === "function" || typeof root.webkitRequestFullscreen === "function";
+  if (!canRequest) return false;
+  if (document.fullscreenEnabled === false) return false;
+  if (document.webkitFullscreenEnabled === false && document.fullscreenEnabled !== true) return false;
+  return true;
+}
+
+function enterFullscreen() {
+  const root = document.documentElement;
+  const request = root.requestFullscreen || root.webkitRequestFullscreen;
+  return request?.call(root);
+}
+
+function leaveFullscreen() {
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  return exit?.call(document);
+}
+
+function FullscreenIcon({ exiting }) {
+  return (
+    <svg className="fs-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      {exiting ? (
+        <path
+          d="M9 3v6H3M15 3v6h6M9 21v-6H3M15 21v-6h6"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      ) : (
+        <path
+          d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      )}
+    </svg>
+  );
+}
+
+function PanelScroll({ resetKey, cue, children }) {
+  const ref = useRef(null);
+  const [moreBelow, setMoreBelow] = useState(false);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    const update = () => {
+      const remaining = el.scrollHeight - el.scrollTop - el.clientHeight;
+      setMoreBelow(remaining > 6);
+    };
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    if (el.firstElementChild) observer.observe(el.firstElementChild);
+    return () => {
+      el.removeEventListener("scroll", update);
+      observer.disconnect();
+    };
+  }, [resetKey]);
+
+  useEffect(() => {
+    ref.current?.scrollTo?.(0, 0);
+  }, [resetKey]);
+
+  return (
+    <div className={moreBelow ? "panel-scroll-wrap has-more" : "panel-scroll-wrap"}>
+      <div className="panel-scroll" ref={ref} id="lesson-text">
+        {children}
+      </div>
+      {cue && moreBelow && (
+        <div className="scroll-cue" aria-hidden="true">
+          More below
+        </div>
+      )}
+    </div>
+  );
 }
 
 function rich(text) {
@@ -128,6 +219,7 @@ export default function App() {
   const [about, setAbout] = useState(false);
   const [picker, setPicker] = useState(false);
   const [presenting, setPresenting] = useState(false);
+  const [canFullscreen, setCanFullscreen] = useState(() => fullscreenSupported());
   const [hiRes, setHiRes] = useState(() => window.innerWidth >= 1200);
   const [wide, setWide] = useState(() => window.innerWidth >= 980);
   const [quiz, setQuiz] = useState(null);
@@ -137,20 +229,35 @@ export default function App() {
       setHiRes(window.innerWidth >= 1200);
       setWide(window.innerWidth >= 980);
     };
-    const onFull = () => setPresenting(Boolean(document.fullscreenElement));
+    const onFull = () => setPresenting(Boolean(fullscreenElement()));
+    setCanFullscreen(fullscreenSupported());
     window.addEventListener("resize", onResize);
     document.addEventListener("fullscreenchange", onFull);
+    document.addEventListener("webkitfullscreenchange", onFull);
     return () => {
       window.removeEventListener("resize", onResize);
       document.removeEventListener("fullscreenchange", onFull);
+      document.removeEventListener("webkitfullscreenchange", onFull);
     };
   }, []);
 
-  useEffect(() => {
-    document.getElementById("lesson-text")?.scrollTo?.(0, 0);
-  }, [mode, lessonIndex, quiz?.step, quiz?.phase, quiz?.reviewIndex]);
-
   const step = lesson[lessonIndex];
+  const panelResetKey = `${mode}:${lessonIndex}:${quiz?.step ?? ""}:${quiz?.phase ?? ""}:${quiz?.reviewIndex ?? ""}`;
+
+  useEffect(() => {
+    if (mode !== "quiz" || quiz?.phase !== "feedback") return undefined;
+    const frame = requestAnimationFrame(() => {
+      const feedback = document.querySelector(".panel.is-quiz .feedback");
+      const scroll = document.querySelector(".panel.is-quiz .panel-scroll");
+      if (!feedback || !scroll) return;
+      const fb = feedback.getBoundingClientRect();
+      const box = scroll.getBoundingClientRect();
+      if (fb.bottom > box.bottom - 4 || fb.top < box.top + 4) {
+        feedback.scrollIntoView({ block: "nearest" });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [mode, quiz?.phase, quiz?.step]);
 
   function persist(next) {
     setProgress(next);
@@ -281,7 +388,7 @@ export default function App() {
         return;
       }
       if ((event.key === "f" || event.key === "F") && mode !== "title") {
-        togglePresent();
+        if (canFullscreen) togglePresent();
         return;
       }
       if (about || picker) return;
@@ -356,8 +463,9 @@ export default function App() {
   });
 
   function togglePresent() {
-    if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
-    else document.exitFullscreen?.();
+    if (!fullscreenSupported()) return;
+    const action = fullscreenElement() ? leaveFullscreen() : enterFullscreen();
+    action?.catch?.(() => {});
   }
 
   const hasContinue = Boolean(saved.lessonId);
@@ -394,7 +502,8 @@ export default function App() {
         <>
           <header className="topbar">
             <button type="button" className="brand" onClick={() => setMode("title")}>
-              <span className="brand-kicker">OT Literature</span>
+              <span className="brand-kicker">{course.writtenBy}</span>
+              <span className="brand-kicker">{course.designation}</span>
               <span className="brand-title">OT Geography</span>
             </button>
             <nav className="units" aria-label="Units">
@@ -417,9 +526,18 @@ export default function App() {
               <button type="button" onClick={() => setPicker(step.unit === "end" ? "all" : step.unit)}>
                 Quiz
               </button>
-              <button type="button" onClick={togglePresent}>
-                {presenting ? "Exit" : "Present"}
-              </button>
+              {canFullscreen && (
+                <button
+                  type="button"
+                  className="fs-btn"
+                  onClick={togglePresent}
+                  aria-label={presenting ? "Exit full screen" : "Full screen"}
+                  title={presenting ? "Exit full screen" : "Full screen"}
+                >
+                  <FullscreenIcon exiting={presenting} />
+                  <span>{presenting ? "Exit full screen" : "Full screen"}</span>
+                </button>
+              )}
               <button type="button" onClick={() => setAbout(true)}>
                 About
               </button>
@@ -438,32 +556,37 @@ export default function App() {
                 if (quiz?.quizMode === "explore") revealExplore(id);
               }}
             />
-            <section className="panel" id="lesson-text" aria-live="polite">
-              <div className="panel-scroll">
+            <section className={mode === "quiz" ? "panel is-quiz" : "panel"} aria-live="polite">
+              <PanelScroll resetKey={panelResetKey} cue={mode === "quiz"}>
                 {mode === "lesson" ? (
                   <LessonPanel step={step} index={lessonIndex} />
                 ) : (
                   <QuizPanel
                     quiz={quiz}
                     best={progress.best}
-                    onReveal={() => quiz.selected && revealExplore(quiz.selected)}
-                    onRevealAll={() =>
-                      setQuiz((current) => ({
-                        ...current,
-                        revealed: Object.fromEntries(current.order.map((id) => [id, true])),
-                      }))
-                    }
-                    onReset={() => setQuiz((current) => ({ ...current, revealed: {}, selected: null }))}
                     onAnswer={answerName}
-                    onNext={nextQuestion}
-                    onReview={() => setQuiz((current) => ({ ...current, phase: "review", reviewIndex: 0 }))}
-                    onReviewNext={reviewNext}
-                    onRetryMissed={() => startQuiz(quiz.unitId, quiz.quizMode, quiz.reviewIds)}
-                    onRetryAll={() => startQuiz(quiz.unitId, quiz.quizMode)}
-                    onDone={() => setMode("lesson")}
                   />
                 )}
-              </div>
+              </PanelScroll>
+              {mode === "quiz" && quiz && (
+                <QuizActions
+                  quiz={quiz}
+                  onReveal={() => quiz.selected && revealExplore(quiz.selected)}
+                  onRevealAll={() =>
+                    setQuiz((current) => ({
+                      ...current,
+                      revealed: Object.fromEntries(current.order.map((id) => [id, true])),
+                    }))
+                  }
+                  onReset={() => setQuiz((current) => ({ ...current, revealed: {}, selected: null }))}
+                  onNext={nextQuestion}
+                  onReview={() => setQuiz((current) => ({ ...current, phase: "review", reviewIndex: 0 }))}
+                  onReviewNext={reviewNext}
+                  onRetryMissed={() => startQuiz(quiz.unitId, quiz.quizMode, quiz.reviewIds)}
+                  onRetryAll={() => startQuiz(quiz.unitId, quiz.quizMode)}
+                  onDone={() => setMode("lesson")}
+                />
+              )}
               {mode === "lesson" && (
                 <div className="panel-nav">
                   <button type="button" onClick={() => (lessonIndex === 0 ? setMode("title") : goLesson(lessonIndex - 1))}>
@@ -539,9 +662,8 @@ function Title({ hasContinue, onBegin, onContinue, onQuiz }) {
     <div className="title">
       <img src={`${base}media/title.jpg`} alt="A river valley with snow-covered mountains beyond." />
       <div className="title-scrim">
-        <p className="kicker rise d1">
-          {course.course} · {course.school}
-        </p>
+        <p className="kicker rise d1">{course.writtenBy}</p>
+        <p className="kicker rise d1">{course.designation}</p>
         <h1 className="rise d1">{course.title}</h1>
         <p className="subtitle rise d2">{course.subtitle}</p>
         <p className="part rise d3">{course.part}</p>
@@ -585,7 +707,71 @@ function LessonPanel({ step, index }) {
   );
 }
 
-function QuizPanel({ quiz, best, onReveal, onRevealAll, onReset, onAnswer, onNext, onReview, onReviewNext, onRetryMissed, onRetryAll, onDone }) {
+function QuizActions({ quiz, onReveal, onRevealAll, onReset, onNext, onReview, onReviewNext, onRetryMissed, onRetryAll, onDone }) {
+  if (quiz.quizMode === "explore") {
+    const selected = quiz.selected ? byId[quiz.selected] : null;
+    const shown = selected && quiz.revealed[selected.id];
+    return (
+      <div className="row">
+        <button type="button" className="primary" disabled={!selected || shown} onClick={onReveal}>
+          Reveal
+        </button>
+        <button type="button" onClick={onRevealAll}>
+          Reveal all
+        </button>
+        <button type="button" onClick={onReset}>
+          Reset
+        </button>
+      </div>
+    );
+  }
+  if (quiz.phase === "summary") {
+    const missed = quiz.reviewIds;
+    return (
+      <div className="row">
+        {missed.length > 0 && (
+          <button type="button" className="primary" onClick={onReview}>
+            Review missed
+          </button>
+        )}
+        {missed.length > 0 && (
+          <button type="button" onClick={onRetryMissed}>
+            Retry missed
+          </button>
+        )}
+        <button type="button" onClick={onRetryAll}>
+          Retry all
+        </button>
+        <button type="button" onClick={onDone}>
+          Back to lesson
+        </button>
+      </div>
+    );
+  }
+  if (quiz.phase === "review") {
+    const last = quiz.reviewIndex >= quiz.reviewIds.length - 1;
+    return (
+      <div className="row">
+        <button type="button" className="primary" onClick={last ? onRetryMissed : onReviewNext}>
+          {last ? "Retry missed" : "Next"}
+        </button>
+        <button type="button" onClick={onDone}>
+          Back to lesson
+        </button>
+      </div>
+    );
+  }
+  if (quiz.phase !== "feedback") return null;
+  return (
+    <div className="row">
+      <button type="button" className="primary" onClick={onNext}>
+        {quiz.step + 1 >= quiz.order.length ? "See score" : "Next"}
+      </button>
+    </div>
+  );
+}
+
+function QuizPanel({ quiz, best, onAnswer }) {
   const bestKey = `${quiz.unitId}:${quiz.quizMode}`;
   const bestScore = best[bestKey];
   if (quiz.quizMode === "explore") {
@@ -608,17 +794,6 @@ function QuizPanel({ quiz, best, onReveal, onRevealAll, onReset, onAnswer, onNex
           </p>
         )}
         {shown && <AnswerBlock item={selected} />}
-        <div className="row">
-          <button type="button" className="primary" disabled={!selected || shown} onClick={onReveal}>
-            Reveal
-          </button>
-          <button type="button" onClick={onRevealAll}>
-            Reveal all
-          </button>
-          <button type="button" onClick={onReset}>
-            Reset
-          </button>
-        </div>
       </>
     );
   }
@@ -650,45 +825,18 @@ function QuizPanel({ quiz, best, onReveal, onRevealAll, onReset, onAnswer, onNex
             ))}
           </ul>
         )}
-        <div className="row">
-          {missed.length > 0 && (
-            <button type="button" className="primary" onClick={onReview}>
-              Review missed
-            </button>
-          )}
-          {missed.length > 0 && (
-            <button type="button" onClick={onRetryMissed}>
-              Retry missed
-            </button>
-          )}
-          <button type="button" onClick={onRetryAll}>
-            Retry all
-          </button>
-          <button type="button" onClick={onDone}>
-            Back to lesson
-          </button>
-        </div>
       </>
     );
   }
 
   if (quiz.phase === "review") {
     const item = byId[quiz.reviewIds[quiz.reviewIndex]];
-    const last = quiz.reviewIndex >= quiz.reviewIds.length - 1;
     return (
       <>
         <p className="kicker">
           Review {quiz.reviewIndex + 1} of {quiz.reviewIds.length}
         </p>
         <AnswerBlock item={item} />
-        <div className="row">
-          <button type="button" className="primary" onClick={last ? onRetryMissed : onReviewNext}>
-            {last ? "Retry missed" : "Next"}
-          </button>
-          <button type="button" onClick={onDone}>
-            Back to lesson
-          </button>
-        </div>
       </>
     );
   }
@@ -708,7 +856,7 @@ function QuizPanel({ quiz, best, onReveal, onRevealAll, onReset, onAnswer, onNex
       )}
       {quiz.quizMode === "name" && (
         <>
-          <h2>{quiz.phase === "ask" ? "What is highlighted?" : item.name}</h2>
+          <h2>What is highlighted?</h2>
           <div className="choices" role="group" aria-label="Answers">
             {quiz.choices.map((choice, index) => {
               const correctChoice = result && choice.id === item.id;
@@ -740,13 +888,6 @@ function QuizPanel({ quiz, best, onReveal, onRevealAll, onReset, onAnswer, onNex
         <div className={result.correct ? "feedback ok" : "feedback no"} role="status">
           <p>{result.correct ? "Yes." : "Not quite. Here it is."}</p>
           <AnswerBlock item={item} />
-        </div>
-      )}
-      {quiz.phase === "feedback" && (
-        <div className="row">
-          <button type="button" className="primary" onClick={onNext}>
-            {quiz.step + 1 >= quiz.order.length ? "See score" : "Next"}
-          </button>
         </div>
       )}
       {bestScore && quiz.phase === "ask" && (
@@ -839,12 +980,12 @@ function About({ onClose }) {
         <p className="kicker">About</p>
         <h2 id="about-title">Part 1</h2>
         <p>
-          {course.part}. {course.course}, {course.school}. Progress and best scores are saved on this device only.
+          {course.part}. {course.writtenBy} · {course.designation}. Progress and best scores are saved on this device only.
         </p>
         <h3>Keys</h3>
         <ul>
           <li>Lesson: Left and Right, or Space, to move. Home and End jump.</li>
-          <li>T switches Then and now. F presents fullscreen.</li>
+          <li>T switches Then and now. F toggles full screen.</li>
           <li>Map: plus and minus zoom, 0 fits the map. Arrows pan, or move the crosshair in Find it. Enter answers.</li>
           <li>Name it: keys 1 to 4, or arrows and Enter.</li>
           <li>Explore: arrows move between numbers. Enter reveals the selected one.</li>

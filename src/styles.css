@@ -106,10 +106,11 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: transparent;
 }
 .brand-kicker {
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--gold);
+  line-height: 1.25;
 }
 .brand-title {
   font-family: var(--serif);
@@ -118,12 +119,23 @@ button:focus-visible, a:focus-visible, input:focus-visible {
 }
 .units {
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
   overflow-x: auto;
   flex: 1;
 }
 .units button { flex: none; }
 .tools { display: flex; gap: 6px; flex-wrap: wrap; }
+.fs-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.fs-icon {
+  width: 1em;
+  height: 1em;
+  flex: none;
+}
 .toggle span {
   margin-left: 8px;
   color: var(--gold);
@@ -172,8 +184,9 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   pointer-events: none;
 }
 .leaders line {
-  stroke: rgba(243, 221, 182, 0.75);
-  stroke-width: 1.25;
+  stroke: rgba(243, 221, 182, 0.88);
+  stroke-width: 1.15;
+  stroke-linecap: round;
 }
 
 .map-label {
@@ -286,10 +299,58 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   background: var(--panel);
   border-left: 1px solid var(--line);
 }
+.panel-scroll-wrap {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
 .panel-scroll {
   overflow: auto;
   padding: 1.15rem 1.2rem 0.4rem;
   flex: 1;
+  min-height: 0;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(215, 176, 122, 0.85) rgba(244, 240, 230, 0.12);
+}
+.panel-scroll::-webkit-scrollbar { width: 10px; }
+.panel-scroll::-webkit-scrollbar-track { background: rgba(244, 240, 230, 0.1); }
+.panel-scroll::-webkit-scrollbar-thumb {
+  background: rgba(215, 176, 122, 0.85);
+  border-radius: 8px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+.scroll-cue {
+  position: absolute;
+  left: 0;
+  right: 10px;
+  bottom: 0;
+  padding: 1.4rem 0.8rem 0.35rem;
+  text-align: center;
+  font-size: 0.78rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gold-2);
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(22, 36, 44, 0), rgba(22, 36, 44, 0.94) 62%);
+}
+.panel.is-quiz .panel-scroll { padding: 0.85rem 1rem 0.55rem; }
+.panel.is-quiz h2 { font-size: 1.48rem; margin-bottom: 0.32em; }
+.panel.is-quiz p { margin-bottom: 0.55rem; }
+.panel.is-quiz .prompt { font-size: 1.12rem; }
+.panel.is-quiz .choices { gap: 6px; margin: 8px 0 2px; }
+.panel.is-quiz .choice { min-height: 44px; padding: 0.28em 0.75em; }
+.panel.is-quiz .feedback { padding: 8px 10px; margin-top: 6px; }
+.panel.is-quiz .answer-block h2 { font-size: 1.38rem; }
+.panel.is-quiz .row {
+  margin: 0;
+  padding: 8px 1rem 10px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+  flex-shrink: 0;
 }
 .panel-nav {
   display: flex;
@@ -435,6 +496,7 @@ legend { color: var(--gold); letter-spacing: 0.12em; text-transform: uppercase; 
 
 .is-presenting .panel-scroll { font-size: 1.12em; }
 .is-presenting h2 { font-size: 2.05rem; }
+.is-presenting .panel.is-quiz h2 { font-size: 1.62rem; }
 
 @media (max-width: 860px) {
   .topbar { display: grid; grid-template-columns: 1fr; }
@@ -443,6 +505,8 @@ legend { color: var(--gold); letter-spacing: 0.12em; text-transform: uppercase; 
   .stage { grid-template-columns: 1fr; grid-template-rows: minmax(200px, 42dvh) minmax(0, 1fr); }
   .panel { border-left: 0; border-top: 1px solid var(--line); }
   .panel-scroll { padding: 0.9rem 0.95rem 0.35rem; }
+  .panel.is-quiz .panel-scroll { padding: 0.75rem 0.85rem 0.45rem; }
+  .panel.is-quiz .row { padding-left: 0.85rem; padding-right: 0.85rem; }
   .title-scrim { padding: 1.2rem 1.2rem 1.4rem; }
   .map-bib, .map-date { display: none; }
   .map-label { max-width: 9rem; }

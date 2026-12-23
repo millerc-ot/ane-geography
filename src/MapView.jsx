@@ -1,6 +1,16 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { projectNorm, unprojectNorm } from "./geo.js";
 
+function leaderEnd(anchor, label, width, height) {
+  const dx = anchor.x - label.x;
+  const dy = anchor.y - label.y;
+  if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return label;
+  const sx = dx === 0 ? Infinity : width / 2 / Math.abs(dx);
+  const sy = dy === 0 ? Infinity : height / 2 / Math.abs(dy);
+  const scale = Math.min(sx, sy);
+  return { x: label.x + dx * scale, y: label.y + dy * scale };
+}
+
 const VB_W = 1600;
 const VB_H = 900;
 
@@ -58,6 +68,8 @@ export default function MapView({
   const [view, setView] = useState(null);
   const [focused, setFocused] = useState(false);
   const [cross, setCross] = useState(null);
+  const [labelBoxes, setLabelBoxes] = useState({});
+  const labelNodes = useRef({});
   const pointers = useRef(new Map());
   const gesture = useRef(null);
 
@@ -256,57 +268,67 @@ export default function MapView({
   const px = (n) => (view ? (n * VB_W) / (view.fitW * view.z) : n);
 
   const labels = [];
-  const leaders = [];
-  const rootPx = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
-  function rememberLabel(label) {
-    const near = Math.max(52, rootPx * 3.4);
-    const stacked = Math.max(22, rootPx * 1.7);
-    const crowded = labels.some(
-      (other) => Math.abs(other.pos.x - label.pos.x) < near && Math.abs(other.pos.y - label.pos.y) < stacked,
-    );
-    if (crowded && !label.emphasis) return;
-    if (crowded && label.emphasis) {
-      const index = labels.findIndex(
-        (other) => Math.abs(other.pos.x - label.pos.x) < near && Math.abs(other.pos.y - label.pos.y) < stacked,
-      );
-      if (index >= 0 && !labels[index].emphasis) labels.splice(index, 1);
-      else if (index >= 0) return false;
-    } else if (crowded) return false;
-    labels.push(label);
-    return true;
-  }
   if (view) {
     for (const shape of shapes) {
       if (!shape.labeled) continue;
       const item = shape.item;
-      const at = item.labelAt || item.anchor;
+      const at = (view.vw < 700 && item.labelAtNarrow) || item.labelAt || item.anchor;
       if (!at) continue;
-      const pos = toScreen(at[0], at[1]);
-      const shown = rememberLabel({ key: `l-${item.id}`, item, pos, emphasis: shape.role === "emphasis" });
-      if (shown && item.anchor) {
-        const from = toScreen(item.anchor[0], item.anchor[1]);
-        if (Math.hypot(from.x - pos.x, from.y - pos.y) > Math.max(28, rootPx * 1.8)) {
-          leaders.push({ key: `lead-${item.id}`, x1: from.x, y1: from.y, x2: pos.x, y2: pos.y });
-        }
-      }
+      labels.push({
+        key: `l-${item.id}`,
+        item,
+        pos: toScreen(at[0], at[1]),
+        anchor: item.anchor ? toScreen(item.anchor[0], item.anchor[1]) : null,
+        emphasis: shape.role === "emphasis",
+      });
     }
     for (const pin of pins) {
       if (!pin.label) continue;
       const item = pin.item;
-      const at = item.labelAt || item.anchor;
-      const pos = toScreen(at[0], at[1]);
-      const shown = rememberLabel({
+      const at = (view.vw < 700 && item.labelAtNarrow) || item.labelAt || item.anchor;
+      labels.push({
         key: `p-${item.id}`,
         item,
-        pos,
+        pos: toScreen(at[0], at[1]),
+        anchor: item.anchor ? toScreen(item.anchor[0], item.anchor[1]) : null,
         emphasis: pin.state === "target" || pin.state === "revealed" || pin.state === "selected",
       });
-      if (shown && item.anchor) {
-        const from = toScreen(item.anchor[0], item.anchor[1]);
-        if (Math.hypot(from.x - pos.x, from.y - pos.y) > Math.max(28, rootPx * 1.8)) {
-          leaders.push({ key: `plead-${item.id}`, x1: from.x, y1: from.y, x2: pos.x, y2: pos.y });
-        }
+    }
+  }
+
+  useLayoutEffect(() => {
+    const next = {};
+    for (const label of labels) {
+      const node = labelNodes.current[label.key];
+      if (!node) continue;
+      next[label.key] = { w: node.offsetWidth, h: node.offsetHeight };
+    }
+    setLabelBoxes((prev) => {
+      const keys = Object.keys(next);
+      if (keys.length === Object.keys(prev).length && keys.every((key) => prev[key]?.w === next[key].w && prev[key]?.h === next[key].h)) {
+        return prev;
       }
+      return next;
+    });
+  });
+
+  const leaders = [];
+  if (view) {
+    for (const label of labels) {
+      if (!label.anchor) continue;
+      const box = labelBoxes[label.key];
+      const width = box?.w ?? 72;
+      const height = box?.h ?? 28;
+      const end = leaderEnd(label.anchor, label.pos, width, height);
+      const gap = Math.hypot(end.x - label.anchor.x, end.y - label.anchor.y);
+      if (gap < 10) continue;
+      leaders.push({
+        key: `lead-${label.key}`,
+        x1: label.anchor.x,
+        y1: label.anchor.y,
+        x2: end.x,
+        y2: end.y,
+      });
     }
   }
 
@@ -357,22 +379,58 @@ export default function MapView({
               const opacity = shape.role === "ghost" ? 0.28 : shape.role === "dim" ? 0.42 : 1;
               return (
                 <g key={item.id} opacity={opacity}>
-                  {item.polygons?.map((ring, index) => (
-                    <path
-                      key={index}
-                      d={ringPath(ring, true)}
-                      fill={item.fill || "rgba(255,255,255,0.2)"}
-                      stroke={item.stroke || "rgba(255,255,255,0.8)"}
-                      strokeWidth={px(shape.role === "emphasis" ? 2.4 : 1.3)}
-                      strokeLinejoin="round"
-                    />
-                  ))}
+                  {(item.displayPolygons || item.polygons)?.map((ring, index) => {
+                    const spotlight = item.spotlight;
+                    const strokeW = px(shape.role === "emphasis" ? (spotlight ? 3.4 : 2.4) : spotlight ? 2.4 : 1.3);
+                    return (
+                      <g key={index}>
+                        {spotlight && (
+                          <path
+                            d={ringPath(ring, true)}
+                            fill={item.glow || "rgba(186, 230, 120, 0.28)"}
+                            stroke={item.glow || "rgba(186, 230, 120, 0.7)"}
+                            strokeWidth={px(shape.role === "emphasis" ? 18 : 13)}
+                            strokeLinejoin="round"
+                          />
+                        )}
+                        <path
+                          d={ringPath(ring, true)}
+                          fill={item.fill || "rgba(255,255,255,0.2)"}
+                          stroke={item.stroke || "rgba(255,255,255,0.8)"}
+                          strokeWidth={strokeW}
+                          strokeLinejoin="round"
+                        />
+                      </g>
+                    );
+                  })}
+                  {item.spotlight && item.anchor && item.polygons && (() => {
+                    const [nx, ny] = projectNorm(item.anchor[0], item.anchor[1]);
+                    return (
+                      <circle
+                        cx={nx * VB_W}
+                        cy={ny * VB_H}
+                        r={px(shape.role === "emphasis" ? 20 : 15)}
+                        fill="none"
+                        stroke={item.glow || "rgba(198, 242, 130, 0.85)"}
+                        strokeWidth={px(shape.role === "emphasis" ? 2.6 : 2)}
+                      />
+                    );
+                  })()}
                   {item.lines?.map((line, index) => {
-                    const width = item.prominent ? (shape.role === "emphasis" ? 7 : 5.5) : shape.role === "emphasis" ? 4.5 : 3.2;
+                    const spotlight = item.spotlight;
+                    const width = item.prominent
+                      ? (shape.role === "emphasis" ? 7 : 5.5)
+                      : spotlight
+                        ? (shape.role === "emphasis" ? 6.6 : 5.4)
+                        : shape.role === "emphasis" ? 4.5 : 3.2;
+                    const halo = spotlight ? width + 12 : width + 4;
                     const d = ringPath(line, false);
                     return (
                       <g key={`ln${index}`}>
-                        <path d={d} fill="none" stroke={item.halo || "rgba(0,0,0,0.7)"} strokeWidth={px(width + 4)} strokeLinecap="round" strokeLinejoin="round" />
+                        {spotlight && (
+                          <path d={d} fill="none" stroke={item.glow || "rgba(126, 224, 200, 0.55)"} strokeWidth={px(width + 20)} strokeLinecap="round" strokeLinejoin="round" />
+                        )}
+                        <path d={d} fill="none" stroke={item.halo || "rgba(0,0,0,0.7)"} strokeWidth={px(halo)} strokeLinecap="round" strokeLinejoin="round" />
                         <path d={d} fill="none" stroke={item.stroke || "#8fd0e8"} strokeWidth={px(width)} strokeLinecap="round" strokeLinejoin="round" />
                       </g>
                     );
@@ -396,6 +454,10 @@ export default function MapView({
         labels.map((label) => (
           <div
             key={label.key}
+            ref={(node) => {
+              if (node) labelNodes.current[label.key] = node;
+              else delete labelNodes.current[label.key];
+            }}
             className={label.emphasis ? "map-label is-emphasis" : "map-label"}
             style={{ left: label.pos.x, top: label.pos.y }}
           >

@@ -52,8 +52,12 @@
  * - Israel has a one-sentence bridge because the deck labeled it and gave it no
  *   callout. Egypt still has no capital.
  * - Nations are taught west to east: Egypt, Israel, Syria, Assyria, Babylon, Persia.
- * - Nineveh, Babylon, and Susa stay on the waters map as orientation dots. They
- *   are not waters-quiz items.
+ * - Nineveh, Babylon, and Susa are not waters-quiz items. The waters introduction
+ *   may still show those dots without city names. Pages that teach a sea, the
+ *   Nile, Galilee, the Jordan, the Dead Sea, or the Persian Gulf leave the dots
+ *   off. The Euphrates and Tigris pages keep Nineveh and Babylon, with names,
+ *   because Babylon sits on the Euphrates and Nineveh sits on the Tigris. Susa
+ *   stays off those two pages.
  * - Tigris and Euphrates are smooth curves along the rivers on the base map and
  *   share the Shatt al-Arab to the gulf. Seas are soft generalized shapes, not
  *   traced coastlines. The Red Sea includes the gulfs of Suez and Aqaba.
@@ -64,8 +68,8 @@ export const course = {
   "title": "Old Testament Geography",
   "subtitle": "Spiritual insights from the Stage of the Bible",
   "part": "Part 1: The Fertile Crescent, Major nations, and Cities",
-  "course": "Old Testament Literature",
-  "school": "Cedarville University",
+  "writtenBy": "Written by Dr. Miller",
+  "designation": "Dr. Miller's OTLit classes, Cedarville",
   "storageKey": "ot-geo-part1-v1"
 };
 
@@ -1110,8 +1114,12 @@ export const items = [
       28.85
     ],
     "labelAt": [
-      31.15,
-      28.7
+      27.55,
+      29.15
+    ],
+    "labelAtNarrow": [
+      27.35,
+      28.35
     ],
     "blurb": "Egypt figures into Israel's history from the very beginning stories of Abraham in Genesis 12 down to her escape from slavery in the book of Exodus.",
     "capitalId": null,
@@ -1202,8 +1210,12 @@ export const items = [
       31.55
     ],
     "labelAt": [
-      34.85,
-      31.35
+      31.55,
+      31.15
+    ],
+    "labelAtNarrow": [
+      32.15,
+      32.35
     ],
     "blurb": "Israel is the land at the center of the Old Testament story, on the western end of the Fertile Crescent, between Egypt and the powers to the north and east.",
     "capitalId": "jerusalem",
@@ -1278,8 +1290,12 @@ export const items = [
       33.35
     ],
     "labelAt": [
-      36.15,
-      33.85
+      37.15,
+      35.45
+    ],
+    "labelAtNarrow": [
+      37.55,
+      36.25
     ],
     "blurb": "Syria plays a small role around the time of the exile of the northern 10 tribes, approximately 730 BC.",
     "capitalId": "damascus",
@@ -1400,8 +1416,8 @@ export const items = [
       35.7
     ],
     "labelAt": [
-      40.4,
-      36.15
+      40.9,
+      38.05
     ],
     "blurb": "God uses the Assyrians to exile the northern 10 tribes, aka Israel, in 722 BC. We will read about Assyrians in the books of Isaiah and Kings.",
     "capitalId": "nineveh",
@@ -1529,8 +1545,8 @@ export const items = [
       31.7
     ],
     "labelAt": [
-      43.15,
-      31.55
+      42.55,
+      29.55
     ],
     "blurb": "Babylon destroys Jerusalem and exiles the two southern tribes in 586 BC. We encounter Babylonians in the books of Kings, Jeremiah, Daniel, and Habakkuk.",
     "capitalId": "babylon-city",
@@ -1630,8 +1646,8 @@ export const items = [
       32.35
     ],
     "labelAt": [
-      47.35,
-      32.7
+      52.05,
+      32.55
     ],
     "blurb": "Persia plays only a small role in the OT, but it is where Esther lives after the exile is over.",
     "capitalId": "susa",
@@ -1652,8 +1668,12 @@ export const items = [
       31.77
     ],
     "labelAt": [
-      34.35,
-      31.55
+      33.05,
+      30.15
+    ],
+    "labelAtNarrow": [
+      34.55,
+      29.85
     ],
     "radiusKm": 30,
     "blurb": "Capital of Israel.",
@@ -1676,8 +1696,12 @@ export const items = [
       33.51
     ],
     "labelAt": [
-      35.35,
-      33.95
+      33.35,
+      33.55
+    ],
+    "labelAtNarrow": [
+      32.35,
+      34.95
     ],
     "radiusKm": 36,
     "blurb": "Capital of Syria (Aram).",
@@ -1700,8 +1724,12 @@ export const items = [
       36.36
     ],
     "labelAt": [
-      43.95,
-      36.75
+      46.85,
+      37.55
+    ],
+    "labelAtNarrow": [
+      47.15,
+      37.85
     ],
     "radiusKm": 40,
     "blurb": "Capital of Assyria.",
@@ -1724,8 +1752,12 @@ export const items = [
       32.54
     ],
     "labelAt": [
-      45.15,
-      32.95
+      46.85,
+      34.15
+    ],
+    "labelAtNarrow": [
+      47.35,
+      33.55
     ],
     "radiusKm": 36,
     "blurb": "Capital of Babylon, at the ancient city. The Euphrates has shifted since antiquity, so the dot sits just beside today's channel.",
@@ -1748,8 +1780,8 @@ export const items = [
       32.19
     ],
     "labelAt": [
-      49.05,
-      32.55
+      50.15,
+      30.35
     ],
     "radiusKm": 40,
     "blurb": "Capital of Persia.",
@@ -2059,13 +2091,173 @@ export const items = [
                     ]
                   ]
                 ],
+    "displayPolygons": [
+      [
+        [
+          25.9847,
+          39.4805
+        ],
+        [
+          26.2275,
+          39.4065
+        ],
+        [
+          26.7132,
+          39.2585
+        ],
+        [
+          26.9781,
+          39.0039
+        ],
+        [
+          27.0221,
+          38.6428
+        ],
+        [
+          27.2396,
+          37.9691
+        ],
+        [
+          26.8035,
+          38.0955
+        ],
+        [
+          26.9649,
+          37.7376
+        ],
+        [
+          27.7857,
+          36.8939
+        ],
+        [
+          28.6197,
+          36.3848
+        ],
+        [
+          29.3651,
+          36.2676
+        ],
+        [
+          30.0715,
+          36.3353
+        ],
+        [
+          30.706,
+          36.5255
+        ],
+        [
+          31.4712,
+          36.51
+        ],
+        [
+          32.3565,
+          36.302
+        ],
+        [
+          32.6909,
+          36.2078
+        ],
+        [
+          33.5721,
+          36.3452
+        ],
+        [
+          35.19,
+          36.438
+        ],
+        [
+          35.6195,
+          36.2391
+        ],
+        [
+          35.6077,
+          35.3207
+        ],
+        [
+          35.1545,
+          33.6828
+        ],
+        [
+          34.5832,
+          32.5923
+        ],
+        [
+          33.8938,
+          32.0491
+        ],
+        [
+          32.3178,
+          31.6158
+        ],
+        [
+          29.8552,
+          31.2924
+        ],
+        [
+          27.9235,
+          31.3209
+        ],
+        [
+          26.5227,
+          31.7012
+        ],
+        [
+          25.6703,
+          32.2049
+        ],
+        [
+          25.3662,
+          32.8319
+        ],
+        [
+          25.2396,
+          33.4964
+        ],
+        [
+          25.2906,
+          34.1982
+        ],
+        [
+          25.505,
+          34.7124
+        ],
+        [
+          25.8831,
+          35.039
+        ],
+        [
+          25.859,
+          35.431
+        ],
+        [
+          25.4328,
+          35.8884
+        ],
+        [
+          25.293,
+          36.8999
+        ],
+        [
+          25.4397,
+          38.4654
+        ],
+        [
+          25.513,
+          39.2481
+        ]
+      ]
+    ],
     "anchor": [
       31.4,
       34.0
     ],
     "labelAt": [
-      30.2,
-      34.7
+      31.15,
+      33.95
+    ],
+    "labelAtNarrow": [
+      31.45,
+      34.05
     ],
     "blurb": "The Great Sea. The same sea that hems in the west side of the Fertile Crescent."
   },
@@ -2471,8 +2663,12 @@ export const items = [
       26.4
     ],
     "labelAt": [
-      36.35,
-      26.15
+      41.55,
+      26.85
+    ],
+    "labelAtNarrow": [
+      41.15,
+      26.35
     ],
     "blurb": "Yam Suph, the Sea of Reeds. The gulfs of Suez and Aqaba are the two northern arms."
   },
@@ -2749,8 +2945,12 @@ export const items = [
       27.6
     ],
     "labelAt": [
-      51.3,
-      27.15
+      53.55,
+      28.35
+    ],
+    "labelAtNarrow": [
+      53.15,
+      28.55
     ],
     "blurb": "The Persian Gulf, where the Tigris and Euphrates reach the sea."
   },
@@ -2762,8 +2962,10 @@ export const items = [
     "short": "Galilee",
     "biblical": "Sea of Chinnereth",
     "quiz": true,
-    "fill": "rgba(186, 230, 120, 0.55)",
-    "stroke": "rgba(255, 255, 255, 0.95)",
+    "fill": "rgba(186, 230, 120, 0.72)",
+    "stroke": "rgba(255, 255, 255, 0.98)",
+    "spotlight": true,
+    "glow": "rgba(198, 242, 130, 0.62)",
     "polygons": [
                   [
                     [
@@ -2919,7 +3121,11 @@ export const items = [
     ],
     "labelAt": [
       36.45,
-      32.95
+      33.55
+    ],
+    "labelAtNarrow": [
+      32.15,
+      35.55
     ],
     "blurb": "The Sea of Chinnereth, a small lake on the Jordan. Zoom in — it is easy to miss."
   },
@@ -3102,8 +3308,12 @@ export const items = [
       31.53
     ],
     "labelAt": [
-      36.35,
-      31.35
+      37.55,
+      31.05
+    ],
+    "labelAtNarrow": [
+      41.05,
+      29.85
     ],
     "blurb": "The Salt Sea. The Jordan River ends here."
   },
@@ -3116,6 +3326,8 @@ export const items = [
     "quiz": true,
     "stroke": "#7ee0c8",
     "halo": "rgba(8, 28, 32, 0.85)",
+    "spotlight": true,
+    "glow": "rgba(126, 224, 200, 0.5)",
     "lines": [
                [
                  [
@@ -3194,8 +3406,12 @@ export const items = [
       32.2
     ],
     "labelAt": [
-      36.25,
-      32.15
+      33.75,
+      31.85
+    ],
+    "labelAtNarrow": [
+      36.65,
+      31.25
     ],
     "blurb": "The Jordan runs from the Sea of Galilee south to the Dead Sea."
   },
@@ -3622,8 +3838,12 @@ export const items = [
       28.2
     ],
     "labelAt": [
-      29.55,
-      27.9
+      28.85,
+      27.55
+    ],
+    "labelAtNarrow": [
+      28.55,
+      27.35
     ],
     "blurb": "The Nile, the river of Egypt, from the valley up through the delta."
   },
@@ -3839,8 +4059,12 @@ export const items = [
       35.15
     ],
     "labelAt": [
-      40.15,
-      35.85
+      38.35,
+      34.35
+    ],
+    "labelAtNarrow": [
+      38.15,
+      36.55
     ],
     "blurb": "The Euphrates is the western of the two great rivers. With the Tigris, it watered the Fertile Crescent. Babylon sat on its ancient course."
   },
@@ -4056,8 +4280,12 @@ export const items = [
       34.85
     ],
     "labelAt": [
-      45.15,
-      34.55
+      46.55,
+      35.75
+    ],
+    "labelAtNarrow": [
+      48.55,
+      35.85
     ],
     "blurb": "The Tigris is the eastern river. It passes Nineveh and, with the Euphrates, reaches the Persian Gulf."
   }
@@ -4578,16 +4806,8 @@ export const lesson = [
     "labels": [],
     "emphasis": [],
     "ghosts": [],
-    "pins": [
-      "nineveh",
-      "babylon-city",
-      "susa"
-    ],
-    "pinLabels": [
-      "nineveh",
-      "babylon-city",
-      "susa"
-    ],
+    "pins": [],
+    "pinLabels": [],
     "quizPrompt": false
   },
   {
@@ -4605,11 +4825,7 @@ export const lesson = [
       "mediterranean-sea"
     ],
     "ghosts": [],
-    "pins": [
-      "nineveh",
-      "babylon-city",
-      "susa"
-    ],
+    "pins": [],
     "pinLabels": [],
     "quizPrompt": false,
     "biblical": "the Great Sea"
@@ -4631,11 +4847,7 @@ export const lesson = [
       "nile"
     ],
     "ghosts": [],
-    "pins": [
-      "nineveh",
-      "babylon-city",
-      "susa"
-    ],
+    "pins": [],
     "pinLabels": [],
     "quizPrompt": false
   },
@@ -4658,11 +4870,7 @@ export const lesson = [
       "red-sea"
     ],
     "ghosts": [],
-    "pins": [
-      "nineveh",
-      "babylon-city",
-      "susa"
-    ],
+    "pins": [],
     "pinLabels": [],
     "quizPrompt": false,
     "biblical": "Yam Suph (Sea of Reeds)"
@@ -4688,11 +4896,7 @@ export const lesson = [
       "sea-of-galilee"
     ],
     "ghosts": [],
-    "pins": [
-      "nineveh",
-      "babylon-city",
-      "susa"
-    ],
+    "pins": [],
     "pinLabels": [],
     "quizPrompt": false,
     "biblical": "Sea of Chinnereth"
@@ -4720,11 +4924,7 @@ export const lesson = [
       "jordan"
     ],
     "ghosts": [],
-    "pins": [
-      "nineveh",
-      "babylon-city",
-      "susa"
-    ],
+    "pins": [],
     "pinLabels": [],
     "quizPrompt": false
   },
@@ -4753,11 +4953,7 @@ export const lesson = [
       "dead-sea"
     ],
     "ghosts": [],
-    "pins": [
-      "nineveh",
-      "babylon-city",
-      "susa"
-    ],
+    "pins": [],
     "pinLabels": [],
     "quizPrompt": false,
     "biblical": "Salt Sea"
@@ -4791,13 +4987,11 @@ export const lesson = [
     "ghosts": [],
     "pins": [
       "nineveh",
-      "babylon-city",
-      "susa"
+      "babylon-city"
     ],
     "pinLabels": [
       "nineveh",
-      "babylon-city",
-      "susa"
+      "babylon-city"
     ],
     "quizPrompt": false
   },
@@ -4832,13 +5026,11 @@ export const lesson = [
     "ghosts": [],
     "pins": [
       "nineveh",
-      "babylon-city",
-      "susa"
+      "babylon-city"
     ],
     "pinLabels": [
       "nineveh",
-      "babylon-city",
-      "susa"
+      "babylon-city"
     ],
     "quizPrompt": false
   },
@@ -4873,11 +5065,7 @@ export const lesson = [
       "persian-gulf"
     ],
     "ghosts": [],
-    "pins": [
-      "nineveh",
-      "babylon-city",
-      "susa"
-    ],
+    "pins": [],
     "pinLabels": [],
     "quizPrompt": true
   },
@@ -4896,12 +5084,11 @@ export const lesson = [
       "nile",
       "jordan",
       "sea-of-galilee",
-      "dead-sea"
+      "dead-sea",
+      "persian-gulf"
     ],
     "labels": [
-      "fertile-crescent",
-      "euphrates",
-      "tigris"
+      "euphrates"
     ],
     "emphasis": [],
     "ghosts": [],
@@ -4916,5 +5103,6 @@ export const credits = [
   "Base map: NASA Blue Marble, SRTM / AWS Terrain, HydroSHEDS, Natural Earth.",
   "Modern borders on the Then & Now overlay: Natural Earth.",
   "Region and nation outlines follow the teaching shapes from the Old Testament Literature lesson, converted to latitude and longitude.",
-  "Prepared for Old Testament Literature, Cedarville University."
+  "Prepared for Dr. Miller's OTLit classes, Cedarville.",
+  "Written by Dr. Miller."
 ];
