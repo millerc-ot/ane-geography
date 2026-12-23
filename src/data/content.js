@@ -46,18 +46,17 @@
  *   and it keeps the deck's warning that these powers did not peak together.
  * - The Mediterranean is quizzed in Regions and again in Waters. The All quiz
  *   asks it once (the sea), so a student is not scored twice for one sea.
- * - Biblical names shown on reveal: Mediterranean = the Great Sea; Sea of Galilee
- *   = Sea of Chinnereth; Dead Sea = Salt Sea; Red Sea = Yam Suph (Sea of Reeds);
- *   Syria = Aram. Other biblical names were not added.
+ * - Biblical names shown on reveal: Dead Sea = Salt Sea; Syria = Aram. Other
+ *   biblical names were not added.
  * - Israel has a one-sentence bridge because the deck labeled it and gave it no
  *   callout. Egypt still has no capital.
  * - Nations are taught west to east: Egypt, Israel, Syria, Assyria, Babylon, Persia.
  * - Nineveh, Babylon, and Susa are not waters-quiz items. The waters introduction
  *   may still show those dots without city names. Pages that teach a sea, the
  *   Nile, Galilee, the Jordan, the Dead Sea, or the Persian Gulf leave the dots
- *   off. The Euphrates and Tigris pages keep Nineveh and Babylon, with names,
- *   because Babylon sits on the Euphrates and Nineveh sits on the Tigris. Susa
- *   stays off those two pages.
+ *   off. The Euphrates page keeps Babylon, with its name, because Babylon sits
+ *   on the Euphrates. The Tigris page keeps Nineveh and Babylon, with names,
+ *   because Nineveh sits on the Tigris. Susa stays off those two pages.
  * - Tigris and Euphrates are smooth curves along the rivers on the base map and
  *   share the Shatt al-Arab to the gulf. Seas are soft generalized shapes, not
  *   traced coastlines. The Red Sea includes the gulfs of Suez and Aqaba.
@@ -112,7 +111,6 @@ export const items = [
     "kind": "region",
     "name": "Mediterranean Sea",
     "short": "Mediterranean",
-    "biblical": "the Great Sea",
     "quiz": true,
     "inAll": false,
     "fill": "rgba(46, 116, 168, 0.45)",
@@ -308,6 +306,10 @@ export const items = [
     "labelAt": [
       31.15,
       34.35
+    ],
+    "labelAtNarrow": [
+      31.35,
+      34.15
     ],
     "blurb": "The Sea represents a huge barrier for travel in the ancient world. Even 2,000 years later, during the NT era, Paul was shipwrecked frequently!"
   },
@@ -1118,8 +1120,8 @@ export const items = [
       29.15
     ],
     "labelAtNarrow": [
-      27.35,
-      28.35
+      28.55,
+      25.85
     ],
     "blurb": "Egypt figures into Israel's history from the very beginning stories of Abraham in Genesis 12 down to her escape from slavery in the book of Exodus.",
     "capitalId": null,
@@ -1294,8 +1296,8 @@ export const items = [
       35.45
     ],
     "labelAtNarrow": [
-      37.55,
-      36.25
+      36.35,
+      36.95
     ],
     "blurb": "Syria plays a small role around the time of the exile of the northern 10 tribes, approximately 730 BC.",
     "capitalId": "damascus",
@@ -1418,6 +1420,10 @@ export const items = [
     "labelAt": [
       40.9,
       38.05
+    ],
+    "labelAtNarrow": [
+      42.25,
+      38.65
     ],
     "blurb": "God uses the Assyrians to exile the northern 10 tribes, aka Israel, in 722 BC. We will read about Assyrians in the books of Isaiah and Kings.",
     "capitalId": "nineveh",
@@ -1548,6 +1554,10 @@ export const items = [
       42.55,
       29.55
     ],
+    "labelAtNarrow": [
+      41.55,
+      27.55
+    ],
     "blurb": "Babylon destroys Jerusalem and exiles the two southern tribes in 586 BC. We encounter Babylonians in the books of Kings, Jeremiah, Daniel, and Habakkuk.",
     "capitalId": "babylon-city",
     "z": 5,
@@ -1649,6 +1659,10 @@ export const items = [
       52.05,
       32.55
     ],
+    "labelAtNarrow": [
+      53.55,
+      31.15
+    ],
     "blurb": "Persia plays only a small role in the OT, but it is where Esther lives after the exile is over.",
     "capitalId": "susa",
     "z": 6
@@ -1700,8 +1714,8 @@ export const items = [
       33.55
     ],
     "labelAtNarrow": [
-      32.35,
-      34.95
+      30.55,
+      35.35
     ],
     "radiusKm": 36,
     "blurb": "Capital of Syria (Aram).",
@@ -1728,8 +1742,8 @@ export const items = [
       37.55
     ],
     "labelAtNarrow": [
-      47.15,
-      37.85
+      48.55,
+      38.45
     ],
     "radiusKm": 40,
     "blurb": "Capital of Assyria.",
@@ -1756,7 +1770,7 @@ export const items = [
       34.15
     ],
     "labelAtNarrow": [
-      47.35,
+      49.35,
       33.55
     ],
     "radiusKm": 36,
@@ -1783,6 +1797,10 @@ export const items = [
       50.15,
       30.35
     ],
+    "labelAtNarrow": [
+      51.05,
+      29.05
+    ],
     "radiusKm": 40,
     "blurb": "Capital of Persia.",
     "nation": "Persia",
@@ -1795,7 +1813,6 @@ export const items = [
     "kind": "water",
     "name": "Mediterranean Sea",
     "short": "Mediterranean",
-    "biblical": "the Great Sea",
     "quiz": true,
     "fill": "rgba(36, 104, 158, 0.38)",
     "stroke": "rgba(214, 232, 242, 0.9)",
@@ -2259,14 +2276,13 @@ export const items = [
       31.45,
       34.05
     ],
-    "blurb": "The Great Sea. The same sea that hems in the west side of the Fertile Crescent."
+    "blurb": "The sea that hems in the west side of the Fertile Crescent."
   },
   {
     "id": "red-sea",
     "unit": "waters",
     "kind": "water",
     "name": "Red Sea",
-    "biblical": "Yam Suph (Sea of Reeds)",
     "quiz": true,
     "fill": "rgba(32, 128, 168, 0.42)",
     "stroke": "rgba(210, 236, 242, 0.9)",
@@ -2670,7 +2686,7 @@ export const items = [
       41.15,
       26.35
     ],
-    "blurb": "Yam Suph, the Sea of Reeds. The gulfs of Suez and Aqaba are the two northern arms."
+    "blurb": "The gulfs of Suez and Aqaba are the two northern arms of the Red Sea."
   },
   {
     "id": "persian-gulf",
@@ -2960,7 +2976,6 @@ export const items = [
     "kind": "water",
     "name": "Sea of Galilee",
     "short": "Galilee",
-    "biblical": "Sea of Chinnereth",
     "quiz": true,
     "fill": "rgba(186, 230, 120, 0.72)",
     "stroke": "rgba(255, 255, 255, 0.98)",
@@ -3120,14 +3135,14 @@ export const items = [
       32.811
     ],
     "labelAt": [
-      36.45,
-      33.55
+      38.15,
+      34.15
     ],
     "labelAtNarrow": [
-      32.15,
-      35.55
+      31.55,
+      36.45
     ],
-    "blurb": "The Sea of Chinnereth, a small lake on the Jordan. Zoom in — it is easy to miss."
+    "blurb": "A small lake on the Jordan. Zoom in — it is easy to miss."
   },
   {
     "id": "dead-sea",
@@ -3410,8 +3425,8 @@ export const items = [
       31.85
     ],
     "labelAtNarrow": [
-      36.65,
-      31.25
+      31.75,
+      30.15
     ],
     "blurb": "The Jordan runs from the Sea of Galilee south to the Dead Sea."
   },
@@ -4059,12 +4074,12 @@ export const items = [
       35.15
     ],
     "labelAt": [
-      38.35,
-      34.35
+      40.95,
+      32.25
     ],
     "labelAtNarrow": [
       38.15,
-      36.55
+      32.05
     ],
     "blurb": "The Euphrates is the western of the two great rivers. With the Tigris, it watered the Fertile Crescent. Babylon sat on its ancient course."
   },
@@ -4284,8 +4299,8 @@ export const items = [
       35.75
     ],
     "labelAtNarrow": [
-      48.55,
-      35.85
+      50.45,
+      36.05
     ],
     "blurb": "The Tigris is the eastern river. It passes Nineveh and, with the Euphrates, reaches the Persian Gulf."
   }
@@ -4330,8 +4345,7 @@ export const lesson = [
     "ghosts": [],
     "pins": [],
     "pinLabels": [],
-    "quizPrompt": false,
-    "biblical": "the Great Sea"
+    "quizPrompt": false
   },
   {
     "id": "regions-desert",
@@ -4814,21 +4828,20 @@ export const lesson = [
     "id": "w-med",
     "unit": "waters",
     "title": "Mediterranean Sea",
-    "body": "The Great Sea of the biblical writers — the same barrier you met in the regions lesson.",
+    "body": "The same barrier you met in the regions lesson, along the west side of the Fertile Crescent.",
     "shapes": [
-      "mediterranean-sea"
+      "mediterranean-region"
     ],
     "labels": [
-      "mediterranean-sea"
+      "mediterranean-region"
     ],
     "emphasis": [
-      "mediterranean-sea"
+      "mediterranean-region"
     ],
     "ghosts": [],
     "pins": [],
     "pinLabels": [],
-    "quizPrompt": false,
-    "biblical": "the Great Sea"
+    "quizPrompt": false
   },
   {
     "id": "w-nile",
@@ -4836,11 +4849,11 @@ export const lesson = [
     "title": "Nile River",
     "body": "The Nile, the river of Egypt.",
     "shapes": [
-      "mediterranean-sea",
+      "mediterranean-region",
       "nile"
     ],
     "labels": [
-      "mediterranean-sea",
+      "mediterranean-region",
       "nile"
     ],
     "emphasis": [
@@ -4855,14 +4868,14 @@ export const lesson = [
     "id": "w-red",
     "unit": "waters",
     "title": "Red Sea",
-    "body": "Yam Suph, the Sea of Reeds, with the gulfs of Suez and Aqaba at its north end.",
+    "body": "The Red Sea, with the gulfs of Suez and Aqaba at its north end.",
     "shapes": [
-      "mediterranean-sea",
+      "mediterranean-region",
       "nile",
       "red-sea"
     ],
     "labels": [
-      "mediterranean-sea",
+      "mediterranean-region",
       "nile",
       "red-sea"
     ],
@@ -4872,22 +4885,21 @@ export const lesson = [
     "ghosts": [],
     "pins": [],
     "pinLabels": [],
-    "quizPrompt": false,
-    "biblical": "Yam Suph (Sea of Reeds)"
+    "quizPrompt": false
   },
   {
     "id": "w-galilee",
     "unit": "waters",
     "title": "Sea of Galilee",
-    "body": "The Sea of Chinnereth. It is small — use the zoom controls if you need a closer look.",
+    "body": "A small lake on the Jordan. It is easy to miss — use the zoom controls if you need a closer look.",
     "shapes": [
-      "mediterranean-sea",
+      "mediterranean-region",
       "nile",
       "red-sea",
       "sea-of-galilee"
     ],
     "labels": [
-      "mediterranean-sea",
+      "mediterranean-region",
       "nile",
       "red-sea",
       "sea-of-galilee"
@@ -4898,8 +4910,7 @@ export const lesson = [
     "ghosts": [],
     "pins": [],
     "pinLabels": [],
-    "quizPrompt": false,
-    "biblical": "Sea of Chinnereth"
+    "quizPrompt": false
   },
   {
     "id": "w-jordan",
@@ -4907,14 +4918,14 @@ export const lesson = [
     "title": "Jordan River",
     "body": "The Jordan River runs from the Sea of Galilee to the Dead Sea.",
     "shapes": [
-      "mediterranean-sea",
+      "mediterranean-region",
       "nile",
       "red-sea",
       "sea-of-galilee",
       "jordan"
     ],
     "labels": [
-      "mediterranean-sea",
+      "mediterranean-region",
       "nile",
       "red-sea",
       "sea-of-galilee",
@@ -4934,7 +4945,7 @@ export const lesson = [
     "title": "Dead Sea",
     "body": "The Salt Sea. The Jordan ends here.",
     "shapes": [
-      "mediterranean-sea",
+      "mediterranean-region",
       "nile",
       "red-sea",
       "sea-of-galilee",
@@ -4942,7 +4953,7 @@ export const lesson = [
       "dead-sea"
     ],
     "labels": [
-      "mediterranean-sea",
+      "mediterranean-region",
       "nile",
       "red-sea",
       "sea-of-galilee",
@@ -4964,7 +4975,7 @@ export const lesson = [
     "title": "Euphrates River",
     "body": "The Euphrates is the western of the two great rivers that water the Fertile Crescent. Babylon's ancient site is on its old course.",
     "shapes": [
-      "mediterranean-sea",
+      "mediterranean-region",
       "nile",
       "red-sea",
       "sea-of-galilee",
@@ -4973,7 +4984,7 @@ export const lesson = [
       "euphrates"
     ],
     "labels": [
-      "mediterranean-sea",
+      "mediterranean-region",
       "nile",
       "red-sea",
       "sea-of-galilee",
@@ -4986,11 +4997,9 @@ export const lesson = [
     ],
     "ghosts": [],
     "pins": [
-      "nineveh",
       "babylon-city"
     ],
     "pinLabels": [
-      "nineveh",
       "babylon-city"
     ],
     "quizPrompt": false
@@ -5001,7 +5010,7 @@ export const lesson = [
     "title": "Tigris River",
     "body": "The Tigris is the eastern river. It flows past Nineveh, then south to meet the Euphrates on the way to the gulf. These two rivers are the highways of Assyria and Babylon.",
     "shapes": [
-      "mediterranean-sea",
+      "mediterranean-region",
       "nile",
       "red-sea",
       "sea-of-galilee",
@@ -5011,7 +5020,7 @@ export const lesson = [
       "tigris"
     ],
     "labels": [
-      "mediterranean-sea",
+      "mediterranean-region",
       "nile",
       "red-sea",
       "sea-of-galilee",
@@ -5040,7 +5049,7 @@ export const lesson = [
     "title": "Persian Gulf",
     "body": "The Persian Gulf receives the Tigris and the Euphrates.",
     "shapes": [
-      "mediterranean-sea",
+      "mediterranean-region",
       "nile",
       "red-sea",
       "sea-of-galilee",
@@ -5051,7 +5060,7 @@ export const lesson = [
       "persian-gulf"
     ],
     "labels": [
-      "mediterranean-sea",
+      "mediterranean-region",
       "nile",
       "red-sea",
       "sea-of-galilee",
@@ -5073,7 +5082,7 @@ export const lesson = [
     "id": "end",
     "unit": "end",
     "title": "Nice work! You finished …",
-    "body": "Part 1: The Fertile Crescent, Major nations, and Cities.\n\nYou can now name the four regions and say why the sea, the desert, and the mountains funnel travel through the crescent. You can place Egypt, Israel, Syria (Aram), Assyria, Babylon, and Persia — and you know they did not all peak at once (730, 722, and 586 BC). You can find Jerusalem, Damascus, Nineveh, Babylon, and Susa. And you can trace the seas and the four rivers, including the biblical names: the Great Sea, the Sea of Chinnereth, the Salt Sea, and Yam Suph.",
+    "body": "Part 1: The Fertile Crescent, Major nations, and Cities.\n\nYou can now name the four regions and say why the sea, the desert, and the mountains funnel travel through the crescent. You can place Egypt, Israel, Syria (Aram), Assyria, Babylon, and Persia — and you know they did not all peak at once (730, 722, and 586 BC). You can find Jerusalem, Damascus, Nineveh, Babylon, and Susa. And you can trace the seas and the four rivers, including the Dead Sea's biblical name, the Salt Sea.",
     "shapes": [
       "mediterranean-region",
       "arabian-desert",

@@ -98,24 +98,31 @@ function polygonHit(item, lon, lat) {
   return false;
 }
 
+/** Waters quizzes still score the sea item, but the drawn outline is the regions shape. */
+function geometryItem(item, byId) {
+  if (item?.id === "mediterranean-sea" && byId?.["mediterranean-region"]) return byId["mediterranean-region"];
+  return item;
+}
+
 /** True when the tap is on this item's own geometry. */
 export function geoMatch(item, lon, lat, byId) {
+  const shape = geometryItem(item, byId);
   let hit = false;
-  if (polygonHit(item, lon, lat)) hit = true;
-  if (!hit && item.lines?.length) {
-    const corridor = item.corridorKm ?? 28;
-    const d = Math.min(...item.lines.map((line) => distToLineKm(lon, lat, line)));
+  if (polygonHit(shape, lon, lat)) hit = true;
+  if (!hit && shape.lines?.length) {
+    const corridor = shape.corridorKm ?? 28;
+    const d = Math.min(...shape.lines.map((line) => distToLineKm(lon, lat, line)));
     if (d <= corridor) hit = true;
   }
-  if (!hit && item.point) {
-    const d = distKm(item.point[0], item.point[1], lon, lat);
-    if (d <= (item.radiusKm ?? 40)) hit = true;
+  if (!hit && shape.point) {
+    const d = distKm(shape.point[0], shape.point[1], lon, lat);
+    if (d <= (shape.radiusKm ?? 40)) hit = true;
   }
   if (!hit) return false;
   if (item.loseTo && byId) {
     for (const id of item.loseTo) {
       const other = byId[id];
-      if (other && polygonHit(other, lon, lat)) return false;
+      if (other && polygonHit(geometryItem(other, byId), lon, lat)) return false;
     }
   }
   return true;
@@ -136,7 +143,7 @@ export function gradeTap(target, lon, lat, pool, byId) {
     }
     for (const other of pool) {
       if (other.id === target.id || other.kind !== "water" || !other.polygons) continue;
-      if (polygonHit(other, lon, lat)) return false;
+      if (polygonHit(geometryItem(other, byId), lon, lat)) return false;
     }
   }
   if (target.lines?.length && !target.polygons?.length) {
@@ -160,10 +167,11 @@ function distToSegPx(px, py, a, b) {
 }
 
 /** Pixel distance from a viewport point to an item. 0 when inside a polygon. */
-export function screenDistance(item, lon, lat, sx, sy, toScreen) {
-  if (item.polygons?.some((ring) => pointInRing(lon, lat, ring))) return 0;
+export function screenDistance(item, lon, lat, sx, sy, toScreen, byId) {
+  const shape = geometryItem(item, byId);
+  if (shape.polygons?.some((ring) => pointInRing(lon, lat, ring))) return 0;
   let best = Infinity;
-  const lines = [...(item.lines || []), ...(item.polygons || [])];
+  const lines = [...(shape.lines || []), ...(shape.polygons || [])];
   for (const line of lines) {
     const pts = line.map(([lo, la]) => toScreen(lo, la));
     for (let i = 0; i < pts.length; i++) {
@@ -171,11 +179,11 @@ export function screenDistance(item, lon, lat, sx, sy, toScreen) {
       if (i > 0) best = Math.min(best, distToSegPx(sx, sy, pts[i - 1], pts[i]));
     }
   }
-  if (item.point) {
-    const p = toScreen(item.point[0], item.point[1]);
+  if (shape.point) {
+    const p = toScreen(shape.point[0], shape.point[1]);
     best = Math.min(best, Math.hypot(p.x - sx, p.y - sy));
   }
-  const anchor = item.anchor || item.point;
+  const anchor = shape.anchor || shape.point;
   if (anchor) {
     const p = toScreen(anchor[0], anchor[1]);
     best = Math.min(best, Math.hypot(p.x - sx, p.y - sy));
@@ -183,10 +191,10 @@ export function screenDistance(item, lon, lat, sx, sy, toScreen) {
   return best;
 }
 
-export function nearestOnScreen(pool, lon, lat, sx, sy, toScreen) {
+export function nearestOnScreen(pool, lon, lat, sx, sy, toScreen, byId) {
   let best = null;
   for (const item of pool) {
-    const d = screenDistance(item, lon, lat, sx, sy, toScreen);
+    const d = screenDistance(item, lon, lat, sx, sy, toScreen, byId);
     if (!best || d < best.d) best = { item, d };
   }
   return best;
@@ -195,7 +203,7 @@ export function nearestOnScreen(pool, lon, lat, sx, sy, toScreen) {
 /** Find-it is correct for a geographic hit, or for the nearest item within 22px (a 44px target). */
 export function isCorrectTap(target, lon, lat, pool, byId, sx, sy, toScreen) {
   if (gradeTap(target, lon, lat, pool, byId)) return true;
-  const nearest = nearestOnScreen(pool, lon, lat, sx, sy, toScreen);
+  const nearest = nearestOnScreen(pool, lon, lat, sx, sy, toScreen, byId);
   return Boolean(nearest && nearest.item.id === target.id && nearest.d <= 22);
 }
 

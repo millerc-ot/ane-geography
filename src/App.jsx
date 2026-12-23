@@ -165,6 +165,10 @@ function lessonPins(step) {
   }));
 }
 
+function drawnItem(item) {
+  return item?.id === "mediterranean-sea" ? byId["mediterranean-region"] : item;
+}
+
 function highlightModel(item, withLabel) {
   const shapes = [];
   const pins = [];
@@ -174,7 +178,7 @@ function highlightModel(item, withLabel) {
     const nation = items.find((entry) => entry.capitalId === item.id);
     if (nation) shapes.push({ item: nation, role: "ghost", labeled: false });
   } else {
-    shapes.push({ item, role: "emphasis", labeled: withLabel });
+    shapes.push({ item: drawnItem(item), role: "emphasis", labeled: withLabel });
   }
   return { shapes: orderShapes(shapes), pins };
 }
@@ -188,7 +192,7 @@ function exploreShapes(unitId, pool) {
   if (unitId === "all") {
     return orderShapes(
       pool.map((item) => ({
-        item,
+        item: drawnItem(item),
         role: item.kind === "river" ? "normal" : "ghost",
         labeled: false,
       })),
@@ -196,7 +200,7 @@ function exploreShapes(unitId, pool) {
   }
   return orderShapes(
     pool.map((item) => ({
-      item,
+      item: drawnItem(item),
       role: item.prominent ? "emphasis" : "normal",
       labeled: false,
     })),
@@ -662,8 +666,6 @@ function Title({ hasContinue, onBegin, onContinue, onQuiz }) {
     <div className="title">
       <img src={`${base}media/title.jpg`} alt="A river valley with snow-covered mountains beyond." />
       <div className="title-scrim">
-        <p className="kicker rise d1">{course.writtenBy}</p>
-        <p className="kicker rise d1">{course.designation}</p>
         <h1 className="rise d1">{course.title}</h1>
         <p className="subtitle rise d2">{course.subtitle}</p>
         <p className="part rise d3">{course.part}</p>
@@ -980,7 +982,7 @@ function About({ onClose }) {
         <p className="kicker">About</p>
         <h2 id="about-title">Part 1</h2>
         <p>
-          {course.part}. {course.writtenBy} · {course.designation}. Progress and best scores are saved on this device only.
+          {course.part}. Progress and best scores are saved on this device only.
         </p>
         <h3>Keys</h3>
         <ul>

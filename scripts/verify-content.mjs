@@ -37,11 +37,29 @@ if (babylon.point[1] !== 32.54 || babylon.point[0] !== 44.42) {
 }
 if (byId.egypt.capitalId !== null) throw new Error("Egypt should have no capital");
 if (byId["mediterranean-region"].inAll !== false) throw new Error("region Med should be omitted from All");
-if (byId["mediterranean-sea"].biblical !== "the Great Sea") throw new Error("biblical Med");
+if (byId["mediterranean-region"].biblical || byId["mediterranean-sea"].biblical) throw new Error("Great Sea should be removed");
 if (byId.syria.biblical !== "Aram") throw new Error("Aram");
-if (!byId["sea-of-galilee"].biblical.includes("Chinnereth")) throw new Error("Chinnereth");
+if (byId["sea-of-galilee"].biblical) throw new Error("Chinnereth should be removed");
 if (byId["dead-sea"].biblical !== "Salt Sea") throw new Error("Salt Sea");
-if (!byId["red-sea"].biblical.includes("Yam Suph")) throw new Error("Yam Suph");
+if (byId["red-sea"].biblical) throw new Error("Yam Suph should be removed");
+const banned = /Great Sea|Chinnereth|Yam Suph/;
+for (const item of items) {
+  if (banned.test(item.blurb || "") || banned.test(item.biblical || "")) throw new Error(`banned name on ${item.id}`);
+}
+for (const step of lesson) {
+  if (banned.test(step.body || "") || banned.test(step.biblical || "")) throw new Error(`banned name on step ${step.id}`);
+  if (step.unit === "waters" && [...step.shapes, ...step.labels, ...step.emphasis].includes("mediterranean-sea")) {
+    throw new Error(`step ${step.id} still draws mediterranean-sea`);
+  }
+}
+const euphratesStep = lesson.find((step) => step.id === "w-euphrates");
+if (euphratesStep.pins.includes("nineveh") || euphratesStep.pinLabels.includes("nineveh")) {
+  throw new Error("Nineveh should stay off the Euphrates page");
+}
+const tigrisStep = lesson.find((step) => step.id === "w-tigris");
+if (!tigrisStep.pins.includes("nineveh") || !tigrisStep.pinLabels.includes("nineveh")) {
+  throw new Error("Nineveh should appear on the Tigris page");
+}
 
 const quizzes = {
   regions: items.filter((item) => item.quiz && item.unit === "regions"),
