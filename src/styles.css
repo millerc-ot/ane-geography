@@ -103,7 +103,7 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   padding: 4px 10px;
   border: 0;
   min-height: 44px;
-  max-width: min(100%, 22rem);
+  max-width: min(100%, 14rem);
   background: transparent;
 }
 .brand-title {
@@ -111,7 +111,6 @@ button:focus-visible, a:focus-visible, input:focus-visible {
   font-size: clamp(0.98rem, 0.55rem + 0.55vw, 1.12rem);
   line-height: 1.15;
   text-align: left;
-  text-wrap: balance;
 }
 .units {
   display: flex;

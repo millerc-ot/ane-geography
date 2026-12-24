@@ -512,7 +512,11 @@ export default function App() {
         <>
           <header className="topbar">
             <button type="button" className="brand" onClick={() => setMode("title")}>
-              <span className="brand-title">{course.title}</span>
+              <span className="brand-title">
+                {course.title.split(": ")[0]}:
+                <br />
+                {course.title.split(": ")[1]}
+              </span>
             </button>
             <nav className="units" aria-label="Units">
               {units.map((unit) => (
