@@ -498,6 +498,25 @@ legend { color: var(--gold); letter-spacing: 0.12em; text-transform: uppercase; 
 .is-presenting h2 { font-size: 2.05rem; }
 .is-presenting .panel.is-quiz h2 { font-size: 1.62rem; }
 
+/* Pages 5, 6, and 29 carry longer copy. Keep type readable, but fit the
+   explanation panel on large displays, including full screen. */
+@media (min-width: 861px) {
+  .panel.is-compact .panel-scroll {
+    padding: 0.82rem 1.05rem 0.28rem;
+    font-size: 0.9em;
+    line-height: 1.34;
+  }
+  .panel.is-compact h2 {
+    font-size: 1.58rem;
+    margin-bottom: 0.28em;
+  }
+  .panel.is-compact .kicker { margin-bottom: 4px; }
+  .panel.is-compact p { margin-bottom: 0.5rem; }
+  .panel.is-compact .hint { margin-bottom: 0.4rem; }
+  .is-presenting .panel.is-compact .panel-scroll { font-size: 0.94em; }
+  .is-presenting .panel.is-compact h2 { font-size: 1.66rem; }
+}
+
 @media (max-width: 860px) {
   .topbar { display: grid; grid-template-columns: 1fr; }
   .units, .tools { width: 100%; }

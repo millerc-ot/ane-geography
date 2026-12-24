@@ -40,6 +40,7 @@ if (byId["mediterranean-region"].inAll !== false) throw new Error("region Med sh
 if (byId["mediterranean-region"].biblical || byId["mediterranean-sea"].biblical) throw new Error("Great Sea should be removed");
 if (byId.syria.biblical !== "Aram") throw new Error("Aram");
 if (byId["sea-of-galilee"].biblical) throw new Error("Chinnereth should be removed");
+if (byId["sea-of-galilee"].short) throw new Error("Galilee map label should use the full Sea of Galilee name");
 if (byId["dead-sea"].biblical !== "Salt Sea") throw new Error("Salt Sea");
 if (byId["red-sea"].biblical) throw new Error("Yam Suph should be removed");
 const banned = /Great Sea|Chinnereth|Yam Suph/;
@@ -59,6 +60,13 @@ if (euphratesStep.pins.includes("nineveh") || euphratesStep.pinLabels.includes("
 const tigrisStep = lesson.find((step) => step.id === "w-tigris");
 if (!tigrisStep.pins.includes("nineveh") || !tigrisStep.pinLabels.includes("nineveh")) {
   throw new Error("Nineveh should appear on the Tigris page");
+}
+const endStep = lesson.find((step) => step.id === "end");
+if (endStep.labels.includes("euphrates") || endStep.labels.includes("tigris") || endStep.labels.includes("fertile-crescent")) {
+  throw new Error("End screen should keep Euphrates, Tigris, and Fertile Crescent labels off");
+}
+if (!endStep.shapes.includes("euphrates") || !endStep.shapes.includes("tigris") || !endStep.shapes.includes("persian-gulf")) {
+  throw new Error("End screen should still draw the rivers and the Persian Gulf");
 }
 
 const quizzes = {

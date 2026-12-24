@@ -2975,7 +2975,6 @@ export const items = [
     "unit": "waters",
     "kind": "water",
     "name": "Sea of Galilee",
-    "short": "Galilee",
     "quiz": true,
     "fill": "rgba(186, 230, 120, 0.72)",
     "stroke": "rgba(255, 255, 255, 0.98)",
@@ -5096,9 +5095,7 @@ export const lesson = [
       "dead-sea",
       "persian-gulf"
     ],
-    "labels": [
-      "euphrates"
-    ],
+    "labels": [],
     "emphasis": [],
     "ghosts": [],
     "pins": [],

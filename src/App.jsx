@@ -41,6 +41,12 @@ function unitTitle(unitId) {
   return units.find((unit) => unit.id === unitId)?.title ?? unitId;
 }
 
+function panelClass(mode, step) {
+  if (mode === "quiz") return "panel is-quiz";
+  const compact = step?.id === "regions-crescent" || step?.id === "nations-roadmap" || step?.id === "end";
+  return compact ? "panel is-compact" : "panel";
+}
+
 function fullscreenElement() {
   return document.fullscreenElement || document.webkitFullscreenElement || null;
 }
@@ -560,7 +566,7 @@ export default function App() {
                 if (quiz?.quizMode === "explore") revealExplore(id);
               }}
             />
-            <section className={mode === "quiz" ? "panel is-quiz" : "panel"} aria-live="polite">
+            <section className={panelClass(mode, step)} aria-live="polite">
               <PanelScroll resetKey={panelResetKey} cue={mode === "quiz"}>
                 {mode === "lesson" ? (
                   <LessonPanel step={step} index={lessonIndex} />
