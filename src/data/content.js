@@ -64,7 +64,7 @@
 
 export const course = {
   "id": "ot-geo-part-1",
-  "title": "Old Testament Geography",
+  "title": "OT Geography Part 1: The Ancient Near East",
   "subtitle": "Spiritual insights from the Stage of the Bible",
   "part": "Part 1: The Fertile Crescent, Major nations, and Cities",
   "writtenBy": "Written by Dr. Miller",

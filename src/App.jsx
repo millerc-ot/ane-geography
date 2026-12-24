@@ -512,9 +512,7 @@ export default function App() {
         <>
           <header className="topbar">
             <button type="button" className="brand" onClick={() => setMode("title")}>
-              <span className="brand-kicker">{course.writtenBy}</span>
-              <span className="brand-kicker">{course.designation}</span>
-              <span className="brand-title">OT Geography</span>
+              <span className="brand-title">{course.title}</span>
             </button>
             <nav className="units" aria-label="Units">
               {units.map((unit) => (
@@ -674,7 +672,6 @@ function Title({ hasContinue, onBegin, onContinue, onQuiz }) {
       <div className="title-scrim">
         <h1 className="rise d1">{course.title}</h1>
         <p className="subtitle rise d2">{course.subtitle}</p>
-        <p className="part rise d3">{course.part}</p>
         <div className="title-actions rise d3">
           <button type="button" className="primary" onClick={onBegin}>
             Begin the lesson
